@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Trips — TravelGo</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; font-weight: 500; }
+    .nav-links a:hover { color: var(--primary); }
+    .btn {
+      display: inline-block;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { border: 1.5px solid var(--primary); color: var(--primary); background: transparent; }
+
+    .container { max-width: 1200px; margin: 2.5rem auto; padding: 0 5%; }
+    .filter-bar {
+      background: var(--surface);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+    .filter-bar input, .filter-bar select {
+      padding: 0.7rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      flex: 1;
+      min-width: 180px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.75rem;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .card img { width: 100%; height: 200px; object-fit: cover; }
+    .card-body { padding: 1.35rem; flex: 1; display: flex; flex-direction: column; }
+    .badge {
+      display: inline-block;
+      background: #ccfbf1;
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
+      width: fit-content;
+    }
+    .card-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .card-meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .card-desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.25rem; flex: 1; }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+    .price { font-size: 1.3rem; font-weight: 800; color: var(--primary); }
+    .empty {
+      text-align: center;
+      padding: 4rem 1rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="brand">Travel<span>Go</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('listings') }}">Explore</a>
+      <a href="{{ url_for('book') }}">Book Now</a>
+      <a href="{{ url_for('my_bookings') }}">My Bookings</a>
+      {% if session.get('user_name') %}
+        <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 style="margin-bottom: 0.5rem;">Explore Flights, Hotels &amp; Packages</h1>
+    <p style="color: var(--muted); margin-bottom: 1.5rem;">Filter by category or search your dream destination.</p>
+
+    <form class="filter-bar" method="GET" action="{{ url_for('listings') }}">
+      <input type="text" name="q" value="{{ search_query }}" placeholder="Search destination or title..." />
+      <select name="category">
+        <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All Categories</option>
+        <option value="Package" {% if selected_category == 'Package' %}selected{% endif %}>Holiday Packages</option>
+        <option value="Flight" {% if selected_category == 'Flight' %}selected{% endif %}>Flights</option>
+        <option value="Hotel" {% if selected_category == 'Hotel' %}selected{% endif %}>Hotels</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Apply Filter</button>
+    </form>
+
+    {% if packages %}
+      <div class="grid">
+        {% for item in packages %}
+        <div class="card">
+          <img src="{{ item.image_url }}" alt="{{ item.title }}" />
+          <div class="card-body">
+            <span class="badge">{{ item.category }} • ★ {{ item.rating }}</span>
+            <div class="card-title">{{ item.title }}</div>
+            <div class="card-meta">{{ item.destination }} • {{ item.duration }}</div>
+            <p class="card-desc">{{ item.description }}</p>
+            <div class="card-footer">
+              <div class="price">${{ item.price }}</div>
+              <a href="{{ url_for('book', package_id=item.package_id) }}" class="btn btn-primary">Book Now</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <h3>No matching trips found</h3>
+        <p style="margin-top: 0.5rem;">Try clearing your search filter to see all available destinations.</p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

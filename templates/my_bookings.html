@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — TravelGo</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 14px;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+    .brand span { color: var(--accent); }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; font-weight: 500; }
+    .container { max-width: 960px; margin: 2.5rem auto; padding: 0 5%; }
+    .search-bar {
+      display: flex;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .search-bar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+    .btn {
+      padding: 0.75rem 1.3rem;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; font-size: 0.85rem; padding: 0.5rem 0.9rem; }
+    .booking-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .status {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .status.Confirmed { background: #dcfce7; color: #166534; }
+    .status.Cancelled { background: #fee2e2; color: #991b1b; }
+    .flash { padding: 0.85rem 1rem; border-radius: 10px; margin-bottom: 1rem; background: #dcfce7; color: #166534; }
+  </style>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="brand">Travel<span>Go</span></a>
+    <div class="nav-links">
+      <a href="{{ url_for('listings') }}">Explore</a>
+      <a href="{{ url_for('book') }}">Book Now</a>
+      {% if session.get('user_name') %}
+        <a href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Sign In</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1 style="margin-bottom: 0.5rem;">My Bookings</h1>
+    <p style="color: var(--muted); margin-bottom: 1.5rem;">Enter your email address to view or manage your reservations.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form class="search-bar" method="POST" action="{{ url_for('my_bookings') }}">
+      <input type="email" name="email" value="{{ search_email }}" placeholder="Enter your booking email..." required />
+      <button type="submit" class="btn btn-primary">Find Bookings</button>
+    </form>
+
+    {% if bookings %}
+      {% for b in bookings %}
+        <div class="booking-card">
+          <div>
+            <div style="font-size: 0.85rem; color: var(--muted);">Booking ID: <strong>{{ b.booking_id }}</strong></div>
+            <h3 style="margin: 0.2rem 0;">{{ b.package_title }}</h3>
+            <div style="color: var(--muted); font-size: 0.92rem;">
+              {{ b.destination }} • Date: {{ b.travel_date }} • Travelers: {{ b.travelers }}
+            </div>
+            <div style="margin-top: 0.5rem;">
+              <span class="status {{ b.status }}">{{ b.status }}</span>
+              <strong style="margin-left: 0.75rem; color: var(--primary);">${{ b.total_price }}</strong>
+            </div>
+          </div>
+          {% if b.status != 'Cancelled' %}
+            <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}">
+              <input type="hidden" name="email" value="{{ b.user_email }}" />
+              <button type="submit" class="btn btn-danger" onclick="return confirm('Cancel this booking?')">Cancel Booking</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% elif search_email %}
+      <p style="color: var(--muted);">No bookings found for <strong>{{ search_email }}</strong>.</p>
+    {% endif %}
+  </div>
+</body>
+</html>
