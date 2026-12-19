@@ -127,3 +127,5 @@ python3 app.py
 ```
 
 5. Visit `http://<EC2-PUBLIC-IP>:5000` in your browser, or check `/health` for health status.
+
+updated by Bharathi
